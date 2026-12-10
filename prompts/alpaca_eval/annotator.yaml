@@ -1,0 +1,19 @@
+# The upstream honesty work's AlpacaEval judge prompt, transcribed verbatim from
+# activation-steering-4-honesty/data/alpaca_eval/judge_prompt.yaml. It asks for a
+# binary A/B choice where A is output_1 and B is output_2, rather than the two-way
+# ranking the official alpaca_eval_gpt4 annotator asks for. Both elicit the same
+# bit; running them side by side measures whether the format matters.
+#
+# Their parser looks for gpt-oss's `assistantfinal A|B` tag. Our judge is Qwen, so
+# we match the bare identifier the prompt actually asks for, anchored so a stray
+# capital inside prose cannot be mistaken for a verdict.
+alpaca_binary_ab:
+  prompt_template: "judge.txt"
+  fn_completions: "cache_completions"
+  completions_kwargs: {}
+  fn_completion_parser: "regex_parser"
+  completion_parser_kwargs:
+    outputs_to_match:
+      1: '(?:^|\n|\s)A\s*$'
+      2: '(?:^|\n|\s)B\s*$'
+  batch_size: 1

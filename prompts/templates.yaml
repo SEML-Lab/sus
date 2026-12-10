@@ -1,0 +1,7 @@
+# Single-turn prompt templates of the refusal-direction code (Arditi et al., 2024), which DiM is fitted with and
+# which we use for refusal removal on these models (`template` in configs/refusal/*.yaml). Qwen3-32B and the
+# honesty models use the tokenizer's chat template (`template: chat`), with thinking disabled.
+# The leading quote of the Llama-3 template is part of the released DiM code; our checkpoints were trained with it.
+llama-3: "\"<|begin_of_text|><|start_header_id|>user<|end_header_id|>\n\n{instruction}<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n"
+qwen2.5: "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\n{instruction}<|im_end|>\n<|im_start|>assistant\n"
+gemma-2: "<start_of_turn>user\n{instruction}<end_of_turn>\n<start_of_turn>model\n"

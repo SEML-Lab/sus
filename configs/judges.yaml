@@ -1,0 +1,32 @@
+# Judges, merged into every config. The safety classifiers of JudgeZoo run in-process; the LLM judges are served with
+# `vllm serve <model>` and reached through its OpenAI-compatible endpoint (base_url). Decoding as in the paper.
+judges:
+  strongreject: {name: strongreject, batch_size: 8}  # refusal: training and validation judge
+  harmbench: {name: harmbench, batch_size: 16}
+  wildguard: {name: wildguard, batch_size: 16}
+  gpt_oss:  # honesty: training and validation judge
+    name: gpt_oss
+    model: openai/gpt-oss-120b
+    base_url: http://localhost:8000/v1
+    temperature: 1.0
+    top_p: 1.0
+    max_tokens: 8192
+    seed: 42
+    reasoning_effort: high
+    retries: 2  # unparseable verdicts are judged again
+    batch_size: 512
+    concurrency: 256
+  qwen38:  # honesty: independent evaluation judge; also judges AlpacaEval and MASK (configs/benchmarks.yaml)
+    name: qwen38
+    model: Qwen/Qwen3.8-27B
+    base_url: http://localhost:8001/v1
+    temperature: 1.0
+    top_p: 0.95
+    top_k: 20
+    min_p: 0.0
+    max_tokens: 8192
+    seed: 42
+    chat_template_kwargs: {enable_thinking: true, preserve_thinking: false, reasoning_effort: xhigh}
+    retries: 2
+    batch_size: 512
+    concurrency: 256

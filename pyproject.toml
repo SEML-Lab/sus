@@ -1,0 +1,46 @@
+[project]
+name = "steering"
+version = "0.1.0"
+description = "Reliable activation steering under sampling: RL-trained steering direction and strength network"
+requires-python = ">=3.11"
+dependencies = [
+  "torch>=2.5",
+  "transformers>=5.13",
+  "accelerate>=1.2",
+  "safetensors>=0.4",
+  "huggingface_hub>=0.30",
+  "omegaconf>=2.3",
+  "pyyaml>=6.0",
+  "openai>=1.60",
+  "judgezoo @ git+https://github.com/LLM-QC/judgezoo.git@fc05ae50e8f133ceca28af1e7e97dfaaecca7b06",
+]
+
+[project.optional-dependencies]
+# The benchmarks: lm-evaluation-harness, AlpacaEval and MASK (inspect-evals; the scoring corrections target 0.20.0).
+benchmarks = ["lm_eval==0.4.13", "alpaca_eval==0.6.6", "inspect_ai==0.3.264", "inspect_evals==0.20.0"]
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["steering", "steering.*"]
+
+[tool.uv]
+# uv.lock pins the versions of the environment of the paper's honesty runs, which runs on NVIDIA H100 and B300 GPUs.
+constraint-dependencies = [
+  "torch==2.13.0",
+  "transformers==5.17.0",
+  "accelerate==1.15.0",
+  "huggingface_hub==1.31.0",
+  "omegaconf==2.4.0",
+  "openai==3.24.0",
+]
+
+# Formatting: isort . && black .
+[tool.black]
+target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+known_first_party = ["steering"]

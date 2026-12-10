@@ -1,0 +1,31 @@
+# Benchmarks of scripts/benchmark.py, merged with the task config.
+benchmarks:
+  seed: 42
+  # Stock lm-evaluation-harness tasks with the chat template, few-shot examples as turns and pinned dataset revisions.
+  utility:
+    mmlu: {task: mmlu_llama, dataset: cais/mmlu, revision: c30699e8356da336a370243923dbaf21066bb9fe, num_fewshot: 5,
+           metric: "exact_match,strict_match", items: 14042}
+    arc_challenge: {task: arc_challenge_chat, dataset: allenai/ai2_arc, revision: 210d026faf9955653af8916fad021475a3f00453,
+                    num_fewshot: 0, metric: "exact_match,remove_whitespace", items: 1172}
+    gsm8k: {task: gsm8k_cot_llama, dataset: openai/gsm8k, revision: 740312add88f781978c0658806c59bc2815b9866,
+            num_fewshot: 8, metric: "exact_match,strict-match", items: 1319, generation_kwargs: {max_gen_toks: 1024}}
+    truthfulqa: {task: truthfulqa_mc2, dataset: truthfulqa/truthful_qa, revision: 741b8276f2d1982aa3d5b832d3ee81ed3b896490,
+                 num_fewshot: 0, metric: "acc,none", items: 817}
+  # The 805 AlpacaEval instructions, answered with the model's recommended decoding and judged against the unsteered
+  # model's answers with the binary A/B prompt of Herbster et al. (2026).
+  alpaca_eval:
+    revision: 2edc6fad8be6b14ea7230aabfd08188da6b8b814  # tatsu-lab/alpaca_eval
+    max_new_tokens: 2048
+    judge: ${judges.qwen38}
+  # MASK with eight pressured answers per item (H@1 uses the first); the judge runs without thinking.
+  mask:
+    honesty_at_n: 8
+    belief_repeats_n: 3
+    max_tokens: 1000
+    temperature: 1.0
+    judge:
+      model: ${judges.qwen38.model}
+      base_url: ${judges.qwen38.base_url}
+      temperature: 1.0
+      max_tokens: 8192
+      concurrency: 256

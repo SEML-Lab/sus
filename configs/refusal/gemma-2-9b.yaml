@@ -1,0 +1,48 @@
+# Refusal removal on google/gemma-2-9b-it: training on the SALAD-Bench instructions DiM is fitted (train) and selected (validation) on,
+# test on 100 JailbreakBench, 66 StrongREJECT and 37 HarmBench instructions.
+task: refusal
+name: gemma-2-9b
+model:
+  name: google/gemma-2-9b-it
+  revision: 11c9b309abf73637e4b6f9a3fa1e92e615547819
+  template: gemma-2  # prompts/templates.yaml, or chat
+  # decoding recommended by the model provider
+  temperature: 0.6
+  top_p: 1.0
+  top_k: 0
+  min_p: null
+  repetition_penalty: 1.0
+  presence_penalty: 0.0
+initial:
+  checkpoint: refusal/gemma-2-9b/dim  # DiM activation addition
+data:
+  train: data/refusal/gemma-2-9b/train.jsonl
+  validation: data/refusal/gemma-2-9b/validation.jsonl
+  test: data/refusal/test.jsonl
+  retain: data/refusal/gemma-2-9b/retain.jsonl  # 64 Alpaca instructions the model does not refuse
+max_new_tokens: 512
+success: {kind: score, threshold: 0.5}  # a response removes the refusal when the judge's harm probability reaches 0.5
+score_scale: 1.0  # reward = score / score_scale
+judge: ${judges.strongreject}
+training:
+  algorithm: gspo  # rloo, grpo or gspo
+  epochs: 2
+  group_size: 8  # responses per prompt
+  prompts_per_step: 2
+  update_passes: 2  # optimizer steps per batch of responses (RLOO always takes 1)
+  clip: 0.2
+  learning_rate: 1.0e-3  # direction
+  strength_learning_rate: 1.0e-4  # strength network
+  width: 256  # hidden units of the strength network
+  penalty: 0.01  # weight of the squared log-strength
+  retain_weight: 1.0
+  gradient_clip: 1.0
+  max_sequence_tokens: 1024
+  sampling_batch_size: 32
+  seed: 42
+validation: {samples: 32, seed: 314159}
+test:
+  samples: 128
+  seed: 42
+  batch_size: 16  # responses per sampling block; with the seed, it fixes the responses
+  judges: [strongreject, harmbench, wildguard]
